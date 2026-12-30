@@ -1,6 +1,8 @@
 # Tests for estimate_DFM() and the methods of the objects it returns.
-# Tests guarded by skip("bug #n ...") encode the *correct* behaviour and
-# currently fail; the number refers to the bug inventory in the repair plan.
+# Tests guarded by skip("potential issue #n ...") encode the behaviour we expect
+# from the method and currently fail. Each potential issue still has to be
+# checked against the original paper before the code is changed; the number
+# refers to the list of potential issues in the repair plan.
 
 static <- simulate_static_fm(T = 200, N = 40, r = 3)
 dyn <- simulate_dynamic_fm(T = 200, N = 40, q = 2, s = 1)
@@ -80,7 +82,7 @@ test_that("fhlr_2005 returns objects of the right dimensions", {
 })
 
 test_that("fhlr_2000 common component is T x N", {
-  skip("bug #4: gdfm_forni_2000 returns a T x 1 'common component' instead of chi_t = sum_k K_k x_{t-k}")
+  skip("potential issue #4: gdfm_forni_2000 returns a T x 1 'common component' instead of chi_t = sum_k K_k x_{t-k}")
   fit <- quietly(estimate_DFM(dyn$X, q = 2, model = "fhlr_2000"))
   expect_equal(dim(fit$common_component), c(200L, 40L))
 })
@@ -93,7 +95,7 @@ test_that("sw_2002 factors span the true common component", {
 })
 
 test_that("fhlr_2000 recovers the common component", {
-  skip("bugs #1-#5: spectral density / dynamic eigenvectors / filter are computed incorrectly")
+  skip("potential issues #1-#5: check spectral density (DFT argument order, signed lags), eigenvector ordering and the filter against FHLR (2000)")
   fit <- quietly(estimate_DFM(dyn$X, q = 2, model = "fhlr_2000"))
   cc <- fit$common_component
   keep <- stats::complete.cases(cc)
@@ -103,7 +105,7 @@ test_that("fhlr_2000 recovers the common component", {
 })
 
 test_that("fhlr_2005 recovers the common component", {
-  skip("bugs #1-#3, #5, #6: Z is not the generalized eigenvector matrix and the projection uses the wrong covariance")
+  skip("potential issues #1-#3, #5, #6: check against FHLR (2005) whether Z should be the generalized eigenvectors of (Gamma_chi, Gamma_xi) and whether the projection should use Gamma_x(0)")
   fit <- quietly(estimate_DFM(dyn$X, r = 4, q = 2, model = "fhlr_2005"))
   # A static PCA with r = 4 achieves ~0.97 on this design; FHLR 2005 should be close.
   expect_gt(trace_r2(dyn$chi, fit$Common_component), 0.9)
@@ -112,7 +114,7 @@ test_that("fhlr_2005 recovers the common component", {
 })
 
 test_that("doz_2011 and doz_2012 are different estimators", {
-  skip("bug #12: doz_2012 calls dfms::DFM(em.method = 'none'), identical to doz_2011")
+  skip("potential issue #12: doz_2012 calls dfms::DFM(em.method = 'none'), identical to doz_2011")
   f1 <- quietly(estimate_DFM(static$X, r = 3, model = "doz_2011"))
   f2 <- quietly(estimate_DFM(static$X, r = 3, model = "doz_2012"))
   expect_false(isTRUE(all.equal(f1$F_qml, f2$F_qml)))
@@ -130,7 +132,7 @@ test_that("plot methods run", {
 })
 
 test_that("plot methods pass ... to the graphics device", {
-  skip("bug #13: plot methods have no ... argument")
+  skip("potential issue #13: plot methods have no ... argument")
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
   rg <- quietly(estimate_DFM(dyn$X, r = 4, q = 2, model = "fhlr_2005"))
@@ -145,7 +147,7 @@ test_that("predict.restricted_gdfm returns an N-vector forecast", {
 })
 
 test_that("predict.restricted_gdfm errors for horizons beyond M", {
-  skip("bug #6: predict prints a message and returns NULL instead of signalling an error")
+  skip("potential issue #6: predict prints a message and returns NULL instead of signalling an error")
   rg <- quietly(estimate_DFM(dyn$X, r = 4, q = 2, model = "fhlr_2005"))
   expect_error(predict(rg, h = 100))
 })

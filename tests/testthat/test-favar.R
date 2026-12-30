@@ -27,7 +27,7 @@ test_that("vector-valued r / n_lags and a single series are rejected", {
 })
 
 test_that("a single directly observed variable is allowed", {
-  skip("bug #15: FAVAR requires at least two direct variables (one policy rate is the textbook case)")
+  skip("potential issue #15: FAVAR requires at least two direct variables (one policy rate is the textbook case)")
   expect_no_error(quietly(FAVAR(X, r = 3, n_lags = 2, slow_indices = 1:15, direct_indices = 30)))
 })
 
@@ -63,7 +63,7 @@ test_that("factors span the true factor space", {
 })
 
 test_that("loadings are estimated on factors and direct variables (BBE 2005)", {
-  skip("bug #15: loadings regress X on the factors only, ignoring the direct variables")
+  skip("potential issue #15: loadings regress X on the factors only, ignoring the direct variables")
   expect_equal(nrow(fv$loadings), 3 + 2)
 })
 
@@ -107,13 +107,13 @@ test_that("cumulative IRFs are the cumulative sum", {
 })
 
 test_that("response_variable = NULL (the default) returns all responses", {
-  skip("bug #14: match(NULL, ...) inside if() fails with 'argument is of length zero'")
+  skip("potential issue #14: match(NULL, ...) inside if() fails with 'argument is of length zero'")
   ir <- favar_IRF(fv, shock_variable = "x30", n_ahead = 10, n_boot = 5, plot = FALSE)
   expect_equal(ncol(ir$irf), ncol(X))
 })
 
 test_that("IRFs do not include the VAR intercept", {
-  skip("bug #7: compute_irf_with_constant_vertical adds the intercept at every horizon")
+  skip("potential issue #7: compute_irf_with_constant_vertical adds the intercept at every horizon")
   shifted <- fv
   shifted$var[1, ] <- shifted$var[1, ] + 5
   a <- favar_IRF(fv, shock_variable = "x30", response_variable = "x30",

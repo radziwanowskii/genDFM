@@ -39,7 +39,7 @@ test_that("VAR IRF equals A^h e_j when the intercept is zero", {
 })
 
 test_that("VAR IRF does not depend on the intercept", {
-  skip("bug #7: the intercept is added to the response at every horizon")
+  skip("potential issue #7: the intercept is added to the response at every horizon")
   A <- matrix(c(0.5, 0.1, 0, 0.3), 2)
   V <- stack_var(c(1, 2), list(A))
   expect_equal(genDFM:::compute_irf_with_constant_vertical(V, 0, 10, 1), var1_irf(A, 1, 10))
@@ -78,7 +78,7 @@ test_that("bootstrap IRF cube has dimensions horizon x k x n_boot", {
 })
 
 test_that("Onatski (2009) eigenvalues match a periodogram built with fft", {
-  skip("bug #8: the DFT exponent applies 2*pi/T twice, so the spectrum collapses")
+  skip("potential issue #8: the DFT exponent applies 2*pi/T twice, so the spectrum collapses")
   x <- simulate_dynamic_fm(T = 200, N = 40, q = 2, s = 1)$X
   sq <- 4:20
   ours <- genDFM:::compute_sorted_eigenvalues(x, sq)
